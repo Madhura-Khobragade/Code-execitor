@@ -1,0 +1,362 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+/* THE RESET: This forces the bar to be a solid block at the top */
+.header-container {
+    position: fixed; /* Keep it at the top */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 9999; /* Front layer */
+    background-color: rgba(253, 246, 240, 0.95); /* Matches your Cream theme */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    padding: 15px 50px;
+}
+
+.logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* 2. THE CONTENT PADDING (The Spacer) */
+.landing-container {
+    padding-top: 100px; /* This pushes your "Test Code" text below the header */
+    background-color: #FDF6F0; /* Cream background */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 5; /* Lower than the logo (100) but high enough to be seen */
+    width: 100%;
+}
+
+
+.navbar-custom {
+    /* 1. LAYER - Put this on the absolute front layer */
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 80px !important;
+    z-index: 999999 !important; 
+
+    /* 2. SOLID COLOR - No transparency, no blur yet. */
+    /* I'm using a slightly darker version of your cream color to make it obvious */
+    background-color: #e6dfd5 !important; 
+    border-bottom: 2px solid #d1c7ba !important; /* A visible line at the bottom */
+    
+    /* 3. LAYOUT */
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 5% !important;
+    margin: 0 !important;
+}
+
+/* THE FIX: This forces everything else to slide UNDER the bar */
+.main-content, section, .hero, img, p, h1, h2 {
+    position: relative !important;
+    z-index: 1 !important; /* Forces all text and images to a lower layer */
+}
+
+/* THE PADDING: Since the nav is 'fixed', it covers the top of your page. 
+   We add padding to the body to push the page content down. */
+
+
+body {
+    background-color: #FDF6F0 !important; /* Force the Cream theme */
+    color: #4A4A4A;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden; /* Fix: Allow vertical scrolling, block horizontal */
+    overflow-y: auto;   /* Fix: Allow scrolling to see About Us */
+    padding-top: 80px !important;
+    margin: 0 !important;
+}
+
+header {
+    padding: 30px 60px;
+}
+
+/* Animated Logo Effect */
+/* Animated Logo */
+.animated-logo {
+    position: absolute; top: 20px; left: 20px;
+    font-size: 24px; font-weight: bold; color: #58a6ff;
+    animation: floatLogo 3s ease-in-out infinite;
+}
+
+@keyframes floatLogo {
+    0%, 100% { transform: translateY(0); text-shadow: 0 0 10px #58a6ff; }
+    50% { transform: translateY(-10px); text-shadow: 0 0 20px #58a6ff; }
+}
+/* This makes sure all other content stays on a lower layer than the nav */
+main, section, div:not(.navbar-custom) {
+    z-index: 1 !important;
+    position: relative;
+}
+.logo-icon {
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.1); filter: brightness(1.3); }
+    100% { transform: scale(1); filter: brightness(1); }
+}
+/* Hero Layout */
+
+/* 3. HERO SECTION ALIGNMENT */
+.hero-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 80px;
+    min-height: 80vh;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.hero-left { flex: 1; }
+.main-heading { font-size: 60px; line-height: 1.1; margin-bottom: 20px; }
+.highlight { color: #39ff14; text-shadow: 0 0 15px rgba(57, 255, 20, 0.5); }
+
+/* The Virtual Mouse Animation */
+.window-mockup {
+    width: 400px; height: 250px; background: #161b22; border: 1px solid #30363d;
+    border-radius: 10px; position: relative; overflow: hidden;
+}
+
+.virtual-mouse {
+    width: 20px; height: 20px; background: url('https://cdn-icons-png.flaticon.com/512/4481/4481351.png');
+    background-size: contain; position: absolute;
+    animation: moveMouse 5s infinite;
+}
+
+@keyframes moveMouse {
+    0% { top: 80%; left: 80%; }
+    40% { top: 20%; left: 20%; } /* Moving to the code */
+    60% { top: 20%; left: 20%; transform: scale(0.8); } /* Clicking */
+    100% { top: 80%; left: 80%; }
+}
+
+/* Get Started Button */
+.get-started-btn {
+    background: #238636; color: white; border: none; padding: 15px 40px;
+    font-size: 18px; border-radius: 50px; cursor: pointer; transition: 0.3s;
+}
+.get-started-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px #238636; }
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.hero {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 80vh;
+    padding: 0 10%;
+}
+
+.main-heading {
+    font-size: 4rem;
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.changing-text {
+    color: #38bdf8;
+    border-right: 3px solid #38bdf8;
+    padding-right: 5px;
+    animation: blink 0.8s infinite;
+}
+
+/* Get Started Button */
+.get-started-btn {
+    margin-top: 30px;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s transform;
+}
+
+.get-started-btn:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+}
+
+/* Terminal Mockup on the Right */
+.mock-terminal {
+    width: 450px;
+    height: 300px;
+    background: #1e293b;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    position: relative;
+    border: 1px solid #334155;
+}
+
+.terminal-header {
+    background: #334155;
+    padding: 10px;
+    display: flex;
+    gap: 8px;
+    border-radius: 12px 12px 0 0;
+}
+
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.red { background: #ff5f56; }
+.yellow { background: #ffbd2e; }
+.green { background: #27c93f; }
+
+.terminal-body {
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+    color: #38bdf8;
+}
+
+/* The Mouse Animation */
+.virtual-mouse {
+    width: 20px;
+    height: 20px;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid white;
+    border-radius: 50%;
+    position: absolute;
+    animation: moveMouse 5s infinite;
+}
+
+@keyframes moveMouse {
+    0% { top: 80%; left: 80%; }
+    30% { top: 40%; left: 30%; }
+    50% { transform: scale(0.8); background: white; } /* Simulate Click */
+    70% { top: 20%; left: 60%; }
+    100% { top: 80%; left: 80%; }
+}
+/* 1. THE FIXED LOGO WRAPPER */
+/* UPDATED LOGO WRAPPER */
+/* 2. THE ANIMATED IMAGE */
+.logo-image {
+    width: 35px; 
+    height: 35px;
+    background: linear-gradient(135deg, #FFB7B2 0%, #FF9A9A 100%);
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(255, 154, 154, 0.4);
+    
+    /* Animation call */
+    animation: spinAndPulse 4s ease-in-out infinite;
+}
+
+/* 3. THE KEYFRAME ANIMATION (The "Movement") */
+@keyframes spinAndPulse {
+    0% { 
+        transform: rotate(0deg) scale(1); 
+        filter: hue-rotate(0deg);
+    }
+    50% { 
+        transform: rotate(180deg) scale(1.15); 
+        filter: hue-rotate(20deg); /* Subtle color shift */
+        box-shadow: 0 8px 25px rgba(255, 154, 154, 0.7);
+    }
+    100% { 
+        transform: rotate(360deg) scale(1); 
+        filter: hue-rotate(0deg);
+    }
+}
+/* 1. The Container Fix */
+/* This is the master fix */
+
+.logo-text { 
+    font-size: 26px; 
+    font-weight: 900; 
+    color: #333; 
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0px white;
+    font-weight: bold;
+    color: #000;
+}
+/* Typewriter Animation for SVG text */
+.typewriter-line {
+    opacity: 0;
+    animation: fadeLineIn 0.5s forwards;
+}
+
+/* Staggered delays for each line */
+tspan:nth-child(1) { animation-delay: 0.5s; }
+tspan:nth-child(2) { animation-delay: 1.5s; }
+tspan:nth-child(3) { animation-delay: 2.5s; }
+tspan:nth-child(4) { animation-delay: 3.5s; }
+
+@keyframes fadeLineIn {
+    to { opacity: 1; }
+}
+/* 1. MOUSE MOVEMENT: Moves across the image and 'clicks' */
+.moving-cursor {
+    animation: mouseAction 6s infinite;
+    transform-origin: center;
+}
+
+@keyframes mouseAction {
+    0% { transform: translate(300px, 200px); }
+    30% { transform: translate(50px, 50px); } /* Move to top code */
+    40% { transform: translate(50px, 50px) scale(0.8); } /* Click effect */
+    60% { transform: translate(250px, 150px); } /* Move to file */
+    100% { transform: translate(300px, 200px); }
+}
+
+/* 2. TYPING EFFECT: Code appears line by line */
+.code-line-1 { animation: typeCode 6s infinite steps(20); }
+.code-line-2 { animation: typeCode 6s infinite steps(20) 1s; opacity: 0; }
+.code-line-3 { animation: typeCode 6s infinite steps(20) 2s; opacity: 0; }
+
+@keyframes typeCode {
+    0% { opacity: 0; }
+    10%, 90% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* 3. FLOATING FILES: Gently move up and down */
+.floating-file-1 { animation: float 4s infinite ease-in-out; }
+.floating-file-2 { animation: float 4s infinite ease-in-out 1s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+/* Add this to force the About image to stay centered */
+.about-left-image svg {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    display: block;
+}
+.contact-footer {
+    padding: 60px 20px;
+    text-align: center;
+    background: #fff;
+    border-top: 1px solid #eee;
+    margin-top: 50px;
+}
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+.footer-links a {
+    text-decoration: none;
+    color: #FFB7B2;
+    transition: 0.3s;
+}
+.footer-links a:hover { color: #FF9A9A; }

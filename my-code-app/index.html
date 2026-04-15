@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE.EXE | Minimalist Cloud Interpreter</title>
+    <style>
+        /* 1. GLOBAL STYLES */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html {
+            height: 100vh;
+            background-color: #FDF6F0; 
+            color: #4A4A4A;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 2. HEADER & NAVIGATION */
+        .header-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background-color: #FDF6F0;
+            padding: 15px 50px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+        .logo-wrapper { display: flex; align-items: center; gap: 12px; }
+        .logo-image {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, #FFB7B2 0%, #FF9A9A 100%);
+            border-radius: 8px; animation: rotateLogo 6s ease-in-out infinite;
+        }
+        @keyframes rotateLogo {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(15deg) scale(1.1); }
+        }
+        .logo-text { font-size: 24px; font-weight: 800; color: #4A4A4A; }
+
+        /* 3. LANDING PAGE SECTIONS */
+        .landing-container { padding-top: 80px; width: 100%; }
+        
+        .hero-section {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .hero-left { flex: 1; }
+        .hero-right { flex: 1.2; position: relative; }
+
+        .main-heading { font-size: 64px; line-height: 1.1; margin-bottom: 25px; font-weight: 900; color: #333;}
+        .highlight { color: #FFB7B2; }
+
+        /* 4. ANIMATED BOX */
+        .svg-mockup {
+            background: #1e293b;
+            height: 350px;
+            width: 100%;
+            border-radius: 15px;
+            border: 4px solid white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        @keyframes roamingMouse {
+            0%   { transform: translate(300px, 200px); }
+            30%  { transform: translate(100px, 85px); }
+            40%  { transform: translate(100px, 85px) scale(0.8); }
+            60%  { transform: translate(320px, 75px); }
+            100% { transform: translate(300px, 200px); }
+        }
+        .cursor-icon { animation: roamingMouse 7s infinite ease-in-out; }
+
+        /* 5. ABOUT & FOOTER */
+        .about-section-container {
+            display: flex; width: 100%; max-width: 1200px;
+            margin: 100px auto; align-items: center; gap: 60px; padding: 0 20px;
+        }
+        .about-left-image { 
+            flex: 1; height: 300px; background: white; border-radius: 15px; 
+            border: 4px solid #e2e8f0; display: flex; align-items: center; justify-content: center; 
+        }
+        .mission-heading { font-size: 48px; font-weight: 800; color: #333; margin-bottom: 20px; }
+        .mission-p { line-height: 1.8; color: #666; font-size: 1.1rem; }
+
+        .contact-footer { padding: 60px 20px; text-align: center; border-top: 1px solid #eee; background: #fff; }
+
+        /* 6. OVERLAY PAGES (Login, Signup, Main) */
+        #loginPage, #signupPage, #mainPage {
+            display: none; /* Controlled by JS */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #FDF6F0;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #mainPage { flex-direction: row; align-items: stretch; justify-content: flex-start; }
+
+        /* 7. UI COMPONENTS */
+        .login-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 400px; text-align: center; }
+        .login-input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+        .login-btn { width: 100%; padding: 15px; background: #FFB7B2; color: white; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .login-btn:hover { background: #ff9a9a; }
+        
+        .get-started-btn {
+            background: linear-gradient(135deg, #FFB7B2 0%, #FFDAC1 100%);
+            color: white; border: none; padding: 20px 50px;
+            font-size: 1.2rem; font-weight: 700; border-radius: 50px;
+            cursor: pointer; transition: 0.4s; margin-top: 20px;
+        }
+
+        .sidebar-item { padding: 12px; margin: 5px 0; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 0.9rem; color: #4A4A4A; }
+        .sidebar-item:hover { background: #FFF1E6; color: #FFB7B2; }
+    </style>
+</head>
+<body>
+
+    <header class="header-container" id="mainHeader">
+        <div class="logo-wrapper">
+            <div class="logo-image"></div>
+            <div class="logo-text">CODE.EXE</div>
+        </div>
+    </header>
+
+    <div id="landingPage" class="landing-container">
+        <div class="hero-section">
+            <div class="hero-left">
+                <h1 class="main-heading">Test Code <br><span id="changingText" class="highlight">FAST</span></h1>
+                <p style="margin-bottom:30px; font-size:1.2rem; color:#777;">Minimalist cloud interpreter with real-time prompt support.</p>
+                <button class="get-started-btn" onclick="goToLogin()">Launch App &rarr;</button>
+            </div>
+            <div class="hero-right">
+                <div class="svg-mockup">
+                    <svg width="100%" height="100%" viewBox="0 0 400 250">
+                        <rect width="400" height="30" fill="#334155"/>
+                        <circle cx="20" cy="15" r="5" fill="#FFB7B2"/><circle cx="40" cy="15" r="5" fill="#FFDAC1"/><circle cx="60" cy="15" r="5" fill="#B5EAD7"/>
+                        <g font-family="monospace" font-size="12" font-weight="bold">
+                            <text x="20" y="65" fill="#38BDF8">import interpreter</text>
+                            <text x="20" y="90" fill="#F8FAFC">executing file: main.java...</text>
+                            <text x="20" y="115" fill="#B5EAD7">>> Output: Hello World!</text>
+                        </g>
+                        <g class="file-icon">
+                            <rect x="300" y="60" width="50" height="65" rx="5" fill="rgba(255,255,255,0.8)" stroke="#FFB7B2" stroke-width="2"/>
+                        </g>
+                        <g class="cursor-icon"><path d="M0 0 L15 15 L10 15 L12 22 L7 22 L5 15 L0 15 Z" fill="white" stroke="black"/></g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <section class="about-section-container">
+            <div class="about-left-image">
+                <svg width="250" height="150" viewBox="0 0 350 250">
+                    <rect width="350" height="250" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+                    <rect x="20" y="50" width="310" height="15" rx="4" fill="#FFDAC1"/>
+                    <rect x="20" y="75" width="200" height="15" rx="4" fill="#B5EAD7"/>
+                </svg>
+            </div>
+            <div class="about-right-text">
+                <h2 class="mission-heading">Our Mission</h2>
+                <p class="mission-p">CodeInterpreter Pro simplifies development by offering a cloud-native environment for executing code instantly.</p>
+            </div>
+        </section>
+
+        <footer class="contact-footer">
+            <div style="margin-bottom: 20px; font-weight: bold; color: #FFB7B2;">
+                support@codeexe.com | @CodeExePro | +1-800-CODE-EXE
+            </div>
+            <p style="color: #aaa; font-size: 0.85rem;">&copy; 2026 CODE.EXE | Built for Madhura Santosh Khobragade</p>
+        </footer>
+    </div>
+
+    <div id="loginPage">
+        <div class="login-card">
+            <h2>Welcome Back</h2>
+            <input type="text" class="login-input" placeholder="Username">
+            <input type="password" class="login-input" placeholder="Password">
+            <button class="login-btn" onclick="handleLogin()">Enter</button>
+            <p style="margin-top:15px; color:#FFB7B2; cursor:pointer; font-weight:bold;" onclick="showSignup()">New User?</p>
+        </div>
+    </div>
+
+    <div id="signupPage">
+        <div class="login-card">
+            <h2>Create Account</h2>
+            <input type="text" class="login-input" placeholder="Username">
+            <input type="password" id="regPwd" class="login-input" placeholder="Password">
+            <button class="login-btn" onclick="validateSignup()">Create User</button>
+            <p style="margin-top: 10px; color: #FFB7B2; cursor: pointer; font-weight: bold;" onclick="showLogin()">Back to Login</p>
+        </div>
+    </div>
+
+    <div id="mainPage">
+        <aside style="width: 280px !important; background: white !important; border-right: 1px solid #eee !important; display: flex !important; flex-direction: column !important; padding: 25px !important; flex-shrink: 0 !important;">
+    <h3 style="color: #FFB7B2 !important; font-size: 24px !important; font-weight: 900 !important; margin-bottom: 30px !important;">CODE.EXE</h3>
+    
+    <div class="sidebar-item" onclick="showAccountInfo()">🕒 Last Login: 11:19 AM</div>
+    <div class="sidebar-item" onclick="showHistory()">📂 Previous Files</div>
+    <div class="sidebar-item" onclick="toggleSettings()">⚙️ Settings</div>
+    
+    <div style="margin-top: auto; background: #FFF1E6; padding: 15px; border-radius: 12px;">
+        <p style="font-size: 0.8rem; font-weight: bold; color:#FFB7B2; margin-bottom: 10px;">SYNTAX LIBRARY</p>
+        <div class="sidebar-item" style="font-size: 0.75rem" onclick="loadSnippet('python')">Python: Hello World</div>
+        <div class="sidebar-item" style="font-size: 0.75rem" onclick="loadSnippet('java')">Java: Basic Class</div>
+    </div>
+</aside>
+        <main style="flex: 1; display: flex; flex-direction: column; padding: 30px;">
+            <div style="display: flex; gap: 20px; margin-bottom: 20px; align-items: center;">
+                <select id="langSelect" style="padding: 10px; border-radius: 8px; border: 2px solid #FFB7B2;">
+                    <option value="python">Python (.py)</option>
+                    <option value="java">Java (.java)</option>
+                    <option value="javascript">JavaScript (.js)</option> 
+                    <option value="MySQL">MySQL (.sql)</option> 
+                    <option value="TypeScript">TypeScript (.tsx)</option> 
+                    <option value="PHP">PHP (.php)</option> 
+                    <option value="HTML">HTML (.html)</option>
+                    <option value="CSS">CSS (.css)</option> 
+                    <option value="XML">XML (.xml)</option> 
+                    <option value="JSON">JSON (.json)</option>
+                </select>
+                <button class="login-btn" style="width: auto; padding: 10px 20px;" onclick="document.getElementById('fileInput').click()">Select File</button>
+                <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(event)">
+                <span id="fileNameDisplay" style="color: #888; font-style: italic;">No file chosen</span>
+                <button class="login-btn" style="width: auto; padding: 10px 20px; background: #86efac; color: #166534;" onclick="loadToEditor()">Upload & Load</button>
+            </div>
+
+            <div style="flex: 1; display: flex; gap: 20px; min-height: 0;">
+                <div style="flex: 1; background: white; border: 1px solid #ddd; border-radius: 15px; display: flex; flex-direction: column;">
+                    <textarea id="codeInput" style="flex: 1; padding: 15px; border: none; outline: none; font-family: monospace; resize: none;" placeholder="Editor..."></textarea>
+                </div>
+                <div id="terminalOutput" style="flex: 1; background: #1e293b; border-radius: 15px; padding: 20px; font-family: monospace; color: #B5EAD7; overflow-y: auto;">Ready...</div>
+            </div>
+
+            <div style="margin-top: 20px; display: flex; gap: 15px;">
+                <input type="text" id="aiPrompt" placeholder="Write your instruction (e.g. Add a loop)..." style="flex: 1; padding: 15px; border-radius: 10px; border: 1px solid #ddd; outline: none;">
+                <button onclick="runCode()" style="padding: 15px 50px; background: #FFB7B2; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer;">RUN</button>
+            </div>
+        </main>
+    </div>
+    <div id="fileHistoryPage" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #FDF6F0; z-index: 100000; padding: 50px;">
+    <div style="max-width: 900px; margin: 0 auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: 80vh; display: flex; flex-direction: column;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2 style="color: #4A4A4A;">My Previous Files</h2>
+            <button onclick="closeHistory()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <input type="text" id="fileSearch" onkeyup="searchFiles()" placeholder="Search files by name..." style="width: 100%; padding: 15px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 20px; outline: none;">
+
+        <div style="flex: 1; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #FDF6F0; color: #888; font-size: 0.85rem;">
+                        <th style="padding: 10px;">FILE NAME</th>
+                        <th style="padding: 10px;">DATE</th>
+                        <th style="padding: 10px; text-align: center;">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="fileTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    <script>
+        let tempFileContent = "";
+
+        // NAVIGATION
+        function goToLogin() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        }
+        function showSignup() { document.getElementById('loginPage').style.display = 'none'; document.getElementById('signupPage').style.display = 'flex'; }
+        function showLogin() { document.getElementById('signupPage').style.display = 'none'; document.getElementById('loginPage').style.display = 'flex'; }
+        
+        function handleLogin() {
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'flex';
+        }
+
+        function validateSignup() {
+            if (document.getElementById('regPwd').value.length >= 8) { alert("Created!"); showLogin(); }
+            else { alert("8+ chars required."); }
+        }
+
+        // FILE HANDLING
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('fileNameDisplay').innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = (e) => { tempFileContent = e.target.result; };
+            reader.readAsText(file);
+        }
+
+        function loadToEditor() {
+            if (!tempFileContent) { alert("Select a file first!"); return; }
+            document.getElementById('codeInput').value = tempFileContent;
+            document.getElementById('terminalOutput').innerText = "File loaded. Ready to run.";
+        }
+
+        // BACKEND CONNECTION
+        // 1. FIXED RUN LOGIC: Pulls actual captured output
+async function runCode() {
+    const code = document.getElementById('codeInput').value;
+    const prompt = document.getElementById('aiPrompt').value;
+    const lang = document.getElementById('langSelect').value;
+    const terminal = document.getElementById('terminalOutput');
+
+    // THE RELIABLE FIX: Dynamic URL generation for Codespaces
+    const backendURL = `https://${window.location.hostname.replace('-8080.', '-5000.')}`;
+    
+    terminal.innerText = ">> Connecting to Universal Engine...\n";
+
+    try {
+        const response = await fetch(`${backendURL}/run`, {
+            method: 'POST',
+            mode: 'cors', // Crucial for security handshake
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                code: code, 
+                prompt: prompt, 
+                lang: lang 
+            })
+        });
+
+        if (!response.ok) throw new Error("Server Error");
+
+        const data = await response.json();
+        terminal.innerText = ">> Result:\n\n" + data.output;
+    } catch (e) {
+        console.error("Connection Failed:", e);
+        terminal.innerText = ">> Error: Engine is offline.\n>> 1. Click 'Previous Files' to authorize the port.\n>> 2. Ensure Port 5000 is set to PUBLIC in the Ports tab.";
+    }
+}
+        // HERO TEXT
+        const words = ["EASILY", "FAST", "SECURELY"];
+        let wordIdx = 0;
+        setInterval(() => {
+            const el = document.getElementById('changingText');
+            if(el) { el.innerText = words[wordIdx]; wordIdx = (wordIdx + 1) % words.length; }
+        }, 2000);
+        // Function to show account details
+function showAccountInfo() {
+    document.getElementById('terminalOutput').innerText = ">> ACCOUNT INFO:\nUser: Madhura\nStatus: Premium Developer\nLast Session: 11:19 AM Today";
+}
+
+// Function to simulate history
+// Function to close the history overlay
+function closeHistory() {
+    document.getElementById('fileHistoryPage').style.display = 'none';
+}
+
+// THE NEW PREVIOUS FILES SYSTEM
+// OPEN THE FILE STRUCTURE PAGE
+async function showHistory() {
+    const tableBody = document.getElementById('fileTableBody');
+    const overlay = document.getElementById('fileHistoryPage');
+    
+    // THE FIX: This creates the exact HTTPS URL Codespaces needs
+    const currentURL = window.location.hostname; // e.g., zany-halibut-699...
+    const backendURL = `https://zany-halibut-699pq5g6vrwq25gj-5000.app.github.dev`;
+    
+    overlay.style.display = 'flex';
+    tableBody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Connecting...</td></tr>";
+
+    try {
+        const response = await fetch(`${backendURL}/history`, {
+            method: 'GET',
+            mode: 'cors', // Force CORS mode
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        if (!response.ok) throw new Error("Not OK");
+        
+        const data = await response.json();
+        window.allFiles = data; 
+        renderFiles(data);
+    } catch (error) {
+        console.error("Connection Error:", error);
+        tableBody.innerHTML = `<tr><td colspan='3' style='text-align:center; color:red;'>
+            Connection Blocked.<br>
+            <small>Click <a href="${backendURL}/history" target="_blank">HERE</a> to authorize once, then refresh.</small>
+        </td></tr>`;
+    }
+}
+
+// RENDER FILES TO TABLE
+// RENDER THE DRIVE-STYLE LIST
+// 1. RENDER THE FILE LIST WITH CORRECT DATA MAPPING
+function renderFiles(files) {
+    const tableBody = document.getElementById('fileTableBody');
+    tableBody.innerHTML = "";
+
+    if (files.length === 0) {
+        tableBody.innerHTML = "<tr><td colspan='3' style='text-align:center; padding:20px;'>No files found.</td></tr>";
+        return;
+    }
+
+    files.forEach(file => {
+        const row = document.createElement('tr');
+        row.style.borderBottom = "1px solid #eee";
+        
+        // We escape the content string to prevent breakages with quotes
+        const safeContent = encodeURIComponent(file.content);
+
+        row.innerHTML = `
+            <td style="padding:15px;">${file.name}</td>
+            <td style="padding:15px; color:#888;">${file.time}</td>
+            <td style="padding:15px; text-align:center;">
+                <button onclick="editSavedFile('${safeContent}')" 
+                        style="background:#B5EAD7; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold; color:#166534;">
+                    Edit
+                </button>
+                <button onclick="deleteSavedFile('${file.id}')" 
+                        style="background:#FFB7B2; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold; color:#721c24; margin-left:10px;">
+                    Delete
+                </button>
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+// SEARCH FUNCTION
+function searchFiles() {
+    const term = document.getElementById('fileSearch').value.toLowerCase();
+    const filtered = window.allFiles.filter(f => f.name.toLowerCase().includes(term));
+    renderFiles(filtered);
+}
+// EDIT FUNCTION (Puts code back in main interpreter)
+function editSavedFile(encodedContent) {
+    const decodedContent = decodeURIComponent(encodedContent);
+    document.getElementById('codeInput').value = decodedContent;
+    
+    // Hide history and notify user
+    closeHistory();
+    document.getElementById('terminalOutput').innerText = ">> File content loaded successfully.\nYou can now edit and re-run the code.";
+}
+// EDIT LOGIC (Opens file in editor)
+async function editFile(id) {
+    const BACKEND_URL = window.location.href.replace('8080', '5000').replace(/\/$/, "");
+    try {
+        const response = await fetch(`${BACKEND_URL}/get_file/${id}`);
+        const data = await response.json();
+        document.getElementById('codeInput').value = data.content;
+        document.getElementById('terminalOutput').innerText = `>> Editing: ${data.name}\nReady to run...`;
+        closeHistory();
+    } catch (e) { alert("Could not load file content."); }
+}
+// Function to keep the terminal tidy during complex testing
+function clearTerminal() {
+    document.getElementById('terminalOutput').innerText = "Ready...";
+}
+
+// FIXED: Moved outside of clearTerminal
+function loadToEditor() {
+    if (!tempFileContent) { 
+        alert("Select a file first!"); 
+        return; 
+    }
+    
+    const editor = document.getElementById('codeInput');
+    editor.value = tempFileContent;
+    
+    // Auto-scroll for large complex files
+    editor.scrollTop = 0;
+    document.getElementById('terminalOutput').innerText = `>> File Loaded (${tempFileContent.length} bytes). Ready to run.`;
+}
+
+// 3. DELETE FUNCTION (Connects to Backend)
+async function deleteSavedFile(id) {
+    if(!confirm("Are you sure you want to delete this file from your history?")) return;
+    
+    const backendURL = `https://${window.location.hostname.replace('8080', '5000')}`;
+
+    try {
+        const response = await fetch(`${backendURL}/delete/${id}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const result = await response.json();
+        
+        if (result.status === "success") {
+            // Refresh the list immediately
+            showHistory(); 
+        } else {
+            alert("Error: " + result.message);
+        }
+    } catch (e) {
+        console.error("Delete Error:", e);
+        alert("Failed to delete. Is the backend running?");
+    }
+}
+// DELETE LOGIC
+async function deleteFile(id) {
+    if(!confirm("Are you sure you want to delete this file?")) return;
+    const BACKEND_URL = window.location.href.replace('8080', '5000').replace(/\/$/, "");
+    try {
+        await fetch(`${BACKEND_URL}/delete/${id}`, { method: 'DELETE' });
+        showHistory(); // Refresh list
+    } catch (e) { alert("Delete failed."); }
+}
+
+// Function to load code snippets into the editor
+function loadSnippet(lang) {
+    const editor = document.getElementById('codeInput');
+    if (lang === 'python') {
+        editor.value = "import math\n\ndef main():\n    print('Hello from CODE.EXE!')\n\nmain()";
+    } else if (lang === 'java') {
+        editor.value = "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello World\");\n    }\n}";
+    }
+    document.getElementById('terminalOutput').innerText = ">> Loaded " + lang + " snippet into editor.";
+}
+
+// Simple settings alert
+function toggleSettings() {
+    alert("Settings: \nTheme: Pastel Cream \nBackend: Port 5000 (Active)");
+}
+    </script>
+</body>
+</html>
